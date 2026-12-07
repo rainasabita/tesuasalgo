@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartMeal – Food &amp; Nutrition Helper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="hero">
+    <h1>SmartMeal</h1>
+    <p>Food &amp; Nutrition Helper</p>
+    <span class="status"><i id="dot"></i><span id="stat">Menghubungkan ke Python…</span></span>
+  </header>
+
+  <main>
+    <!-- 1. INPUT DATA -->
+    <section id="page-input" class="card">
+      <h2>1. Masukkan data Anda</h2>
+      <form id="form" novalidate>
+        <div class="grid4">
+          <div><label for="tinggi">Tinggi badan (cm)</label><input id="tinggi" type="number" inputmode="decimal"></div>
+          <div><label for="berat">Berat badan (kg)</label><input id="berat" type="number" inputmode="decimal"></div>
+          <div><label for="usia">Usia (tahun)</label><input id="usia" type="number" inputmode="numeric"></div>
+          <div><label for="jk">Jenis kelamin</label><select id="jk">
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select></div>
+        </div>
+        <div class="grid4">
+          <div><label for="aktivitas">Aktivitas</label>
+            <select id="aktivitas">
+              <option value="sedikit">Sedikit</option>
+              <option value="ringan" selected>Ringan</option>
+              <option value="sedang">Sedang</option>
+              <option value="berat">Berat</option>
+            </select>
+          </div>
+          <div><label for="diet">Preferensi makanan</label>
+            <select id="diet">
+              <option value="semua">Semua jenis</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="tanpa_daging_merah">Tanpa daging sapi</option>
+            </select>
+          </div>
+        </div>
+        <fieldset>
+          <legend>Alergi makanan</legend>
+          <div class="checks" id="checks"></div>
+        </fieldset>
+        <label for="alergiLain">Alergi lain (pisahkan koma)</label>
+        <input id="alergiLain" placeholder="mis. jagung">
+        <div class="err" id="err" role="alert"></div>
+        <button class="btn" type="submit">Proses data</button>
+      </form>
+    </section>
+
+    <!-- 2. HASIL -->
+    <section id="page-hasil" class="card" hidden>
+      <h2>2. Hasil pengolahan data</h2>
+      <div class="result-grid">
+        <div>
+          <div class="muted">Indeks Massa Tubuh (BMI)</div>
+          <div class="big" id="bmiVal">–</div>
+          <div class="badge" id="bmiKat"></div>
+          <div class="scale">
+            <div class="seg" style="width:17.5%;background:#7aa2ff"></div>
+            <div class="seg" style="width:32.5%;background:#2fa36b"></div>
+            <div class="seg" style="width:10%;background:#f0b73e"></div>
+            <div class="seg" style="width:40%;background:#d9482f"></div><span class="pin" id="pin"></span>
+          </div>
+          <div class="scale-lbl"><span>Kurus</span><span>Normal</span><span>Gemuk</span><span>Obesitas</span></div>
+          <p class="muted" id="ideal"></p>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="chartbox">
+          <div class="muted">Target makronutrien harian</div>
+          <div id="macroChart"></div>
+        </div>
+      </div>
+      <p class="summary" id="ringkas"></p>
+
+      <h2 class="sub">3. Pilih menu</h2>
+      <div class="options">
+        <button class="opt" data-go="db"><b>1</b><span><strong>Database makanan</strong><small>Lihat kalori dan nutrisi
+              tiap makanan</small></span></button>
+        <button class="opt" data-go="rek"><b>2</b><span><strong>Rekomendasi menu</strong><small>Menu sehari sesuai data
+              Anda</small></span></button>
+        <button class="opt exit" data-go="keluar"><b>3</b><span><strong>Keluar</strong><small>Akhiri dan kembali ke
+              awal</small></span></button>
+      </div>
+      <button class="link" data-go="input">← Ubah data</button>
+    </section>
+
+    <!-- DATABASE -->
+    <section id="page-db" class="card" hidden>
+      <h2>Database makanan</h2>
+      <p class="muted" id="dbInfo"></p>
+      <div class="grid4">
+        <div><label for="q">Cari</label><input id="q" placeholder="mis. ayam"></div>
+        <div><label for="kat">Kategori</label><select id="kat">
+            <option value="">Semua</option>
+            <option>karbo</option>
+            <option>lauk</option>
+            <option>sayur</option>
+            <option>buah</option>
+            <option>minuman</option>
+            <option>camilan</option>
+          </select></div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Makanan</th>
+              <th>Porsi</th>
+              <th>Kal</th>
+              <th>Protein</th>
+              <th>Karbo</th>
+              <th>Lemak</th>
+              <th>Serat</th>
+              <th>Harga</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="nav"><button class="btn" data-go="rek">Lihat rekomendasi menu</button><button class="btn alt"
+          data-go="hasil">← Kembali ke hasil</button></div>
+    </section>
+
+    <!-- REKOMENDASI -->
+    <section id="page-rek" class="card" hidden>
+      <h2>Rekomendasi menu hari ini</h2>
+      <p class="muted" id="rekInfo"></p>
+      <div id="rekOut"></div>
+      <div class="nav">
+        <button class="btn alt" id="acak">Acak ulang</button>
+        <button class="btn alt" id="catat">Catat ke harian</button>
+        <button class="btn" data-go="db">Lihat database</button>
+        <button class="btn alt" data-go="hasil">← Kembali</button>
+        <button class="btn danger" data-go="keluar">Keluar</button>
+      </div>
+      <div id="logBox" hidden>
+        <h3>Catatan hari ini</h3>
+        <div id="logList"></div>
+      </div>
+    </section>
+
+    <!-- KELUAR -->
+    <section id="page-keluar" class="card center" hidden>
+      <h2>Terima kasih sudah memakai SmartMeal</h2>
+      <p class="muted">Tetap jaga pola makan seimbang dan cukup minum air.</p>
+      <button class="btn" id="ulang">Mulai lagi</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+
+</html>
